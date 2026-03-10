@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="page-header">
+  <h2 class="mb-1"><i class="fas fa-plus-circle me-2"></i>Log New Violation</h2>
+  <p class="mb-0 opacity-75">Fill in the details to record a traffic violation</p>
+</div>
+
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card p-4">
+      <form method="POST" action="/add">
+        <div class="row g-3">
+
+          <div class="col-md-6">
+            <label class="form-label fw-semibold"><i class="fas fa-car me-1 text-danger"></i> Vehicle Number *</label>
+            <input type="text" name="vehicle_number" class="form-control form-control-lg"
+                   placeholder="e.g. TN01AB1234" required
+                   style="text-transform:uppercase; letter-spacing:1px; font-weight:600;">
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label fw-semibold"><i class="fas fa-exclamation-circle me-1 text-danger"></i> Violation Type *</label>
+            <select name="violation_type" class="form-select form-select-lg" required>
+              <option value="">-- Select Violation --</option>
+              {% for vt in violation_types %}
+              <option value="{{ vt }}">{{ vt }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label fw-semibold"><i class="fas fa-map-marker-alt me-1 text-danger"></i> Location *</label>
+            <input type="text" name="location" class="form-control form-control-lg"
+                   placeholder="e.g. Anna Salai, Chennai" required>
+          </div>
+
+          <div class="col-md-3">
+            <label class="form-label fw-semibold"><i class="fas fa-calendar me-1 text-danger"></i> Date *</label>
+            <input type="date" name="date" class="form-control form-control-lg"
+                   value="{{ today }}" required>
+          </div>
+
+          <div class="col-md-3">
+            <label class="form-label fw-semibold"><i class="fas fa-rupee-sign me-1 text-danger"></i> Fine Amount (₹) *</label>
+            <input type="number" name="fine_amount" class="form-control form-control-lg"
+                   placeholder="500" min="0" step="0.01" required>
+          </div>
+
+          <!-- Fine reference guide -->
+          <div class="col-12">
+            <div class="alert alert-info mb-0">
+              <strong><i class="fas fa-info-circle me-1"></i>Fine Reference:</strong>
+              No Helmet: ₹500 &nbsp;|&nbsp; Overspeeding: ₹1000 &nbsp;|&nbsp;
+              Red Light: ₹500 &nbsp;|&nbsp; Drunk Driving: ₹10000 &nbsp;|&nbsp; No License: ₹5000
+            </div>
+          </div>
+
+          <div class="col-12 d-flex gap-2 mt-2">
+            <button type="submit" class="btn btn-primary btn-lg px-5">
+              <i class="fas fa-save me-2"></i>Log Violation & Generate Challan
+            </button>
+            <a href="/" class="btn btn-outline-secondary btn-lg">Cancel</a>
+          </div>
+
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

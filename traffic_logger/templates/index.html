@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="page-header">
+  <h2 class="mb-1"><i class="fas fa-tachometer-alt me-2"></i>Dashboard</h2>
+  <p class="mb-0 opacity-75">Welcome to the Smart Traffic Violation Logger</p>
+</div>
+
+<!-- Stats Row -->
+<div class="row g-4 mb-4">
+  <div class="col-md-4">
+    <div class="card stat-card total p-4">
+      <div class="d-flex align-items-center">
+        <div class="me-3"><i class="fas fa-clipboard-list fa-2x text-primary"></i></div>
+        <div>
+          <h6 class="text-muted mb-0">Total Violations</h6>
+          <h2 class="mb-0 fw-bold">{{ total }}</h2>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card stat-card unpaid p-4">
+      <div class="d-flex align-items-center">
+        <div class="me-3"><i class="fas fa-exclamation-triangle fa-2x text-danger"></i></div>
+        <div>
+          <h6 class="text-muted mb-0">Unpaid Fines</h6>
+          <h2 class="mb-0 fw-bold text-danger">{{ unpaid }}</h2>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card stat-card paid p-4">
+      <div class="d-flex align-items-center">
+        <div class="me-3"><i class="fas fa-check-circle fa-2x text-success"></i></div>
+        <div>
+          <h6 class="text-muted mb-0">Paid Fines</h6>
+          <h2 class="mb-0 fw-bold text-success">{{ paid }}</h2>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row g-4 mb-4">
+  <div class="col-md-6">
+    <a href="/add" class="card text-decoration-none hover-shadow p-4 d-flex flex-row align-items-center">
+      <i class="fas fa-plus-circle fa-2x text-danger me-3"></i>
+      <div>
+        <h5 class="mb-1 text-dark">Log New Violation</h5>
+        <p class="mb-0 text-muted small">Record a new traffic violation</p>
+      </div>
+    </a>
+  </div>
+  <div class="col-md-6">
+    <a href="/history" class="card text-decoration-none hover-shadow p-4 d-flex flex-row align-items-center">
+      <i class="fas fa-search fa-2x text-primary me-3"></i>
+      <div>
+        <h5 class="mb-1 text-dark">Search History</h5>
+        <p class="mb-0 text-muted small">Look up vehicle violation records</p>
+      </div>
+    </a>
+  </div>
+</div>
+
+<!-- Recent Violations -->
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center" style="background:#1a1a2e; color:white; border-radius:12px 12px 0 0;">
+    <span><i class="fas fa-clock me-2"></i>Recent Violations</span>
+    <a href="/history" class="btn btn-sm btn-outline-light">View All</a>
+  </div>
+  <div class="card-body p-0">
+    {% if recent %}
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead><tr>
+          <th>#</th><th>Vehicle No.</th><th>Violation</th><th>Location</th><th>Fine (₹)</th><th>Status</th><th>Actions</th>
+        </tr></thead>
+        <tbody>
+          {% for v in recent %}
+          <tr>
+            <td>{{ v.id }}</td>
+            <td><strong>{{ v.vehicle_number }}</strong></td>
+            <td>{{ v.violation_type }}</td>
+            <td><i class="fas fa-map-marker-alt text-danger me-1"></i>{{ v.location }}</td>
+            <td>₹{{ "%.2f"|format(v.fine_amount) }}</td>
+            <td>
+              <span class="badge rounded-pill px-3 py-2 {% if v.status=='Paid' %}badge-paid{% else %}badge-unpaid{% endif %}">
+                {{ v.status }}
+              </span>
+            </td>
+            <td>
+              <a href="/challan/{{ v.id }}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-file-alt"></i></a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="text-center py-5 text-muted">
+      <i class="fas fa-inbox fa-3x mb-3"></i>
+      <p>No violations logged yet. <a href="/add">Add the first one.</a></p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

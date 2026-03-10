@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="page-header">
+  <h2 class="mb-1"><i class="fas fa-file-invoice me-2"></i>Traffic Challan</h2>
+  <p class="mb-0 opacity-75">Official Digital Violation Receipt</p>
+</div>
+
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <!-- Challan Card -->
+    <div class="card" id="challanCard">
+      <!-- Header -->
+      <div class="text-white text-center py-4 px-3" style="background: linear-gradient(135deg,#1a1a2e,#16213e); border-radius:12px 12px 0 0;">
+        <div class="d-flex align-items-center justify-content-center mb-2">
+          <i class="fas fa-shield-alt fa-2x me-3" style="color:#e94560;"></i>
+          <div>
+            <h4 class="mb-0 fw-bold">TRAFFIC VIOLATION CHALLAN</h4>
+            <p class="mb-0 opacity-75 small">Government of India — Motor Vehicles Act</p>
+          </div>
+        </div>
+        <div class="badge bg-danger px-4 py-2 fs-6">Challan No: #{{ "%05d"|format(violation.id) }}</div>
+      </div>
+
+      <div class="card-body p-4">
+        <div class="row">
+          <!-- Left: Details -->
+          <div class="col-md-7">
+            <table class="table table-borderless">
+              <tr>
+                <td class="text-muted fw-semibold" width="45%"><i class="fas fa-car me-2 text-danger"></i>Vehicle No.</td>
+                <td><strong class="fs-5" style="letter-spacing:2px;">{{ violation.vehicle_number }}</strong></td>
+              </tr>
+              <tr>
+                <td class="text-muted fw-semibold"><i class="fas fa-exclamation-triangle me-2 text-danger"></i>Violation</td>
+                <td><strong>{{ violation.violation_type }}</strong></td>
+              </tr>
+              <tr>
+                <td class="text-muted fw-semibold"><i class="fas fa-map-marker-alt me-2 text-danger"></i>Location</td>
+                <td>{{ violation.location }}</td>
+              </tr>
+              <tr>
+                <td class="text-muted fw-semibold"><i class="fas fa-calendar me-2 text-danger"></i>Date</td>
+                <td>{{ violation.date }}</td>
+              </tr>
+              <tr>
+                <td class="text-muted fw-semibold"><i class="fas fa-rupee-sign me-2 text-danger"></i>Fine Amount</td>
+                <td><strong class="text-danger fs-5">₹{{ "%.2f"|format(violation.fine_amount) }}</strong></td>
+              </tr>
+              <tr>
+                <td class="text-muted fw-semibold"><i class="fas fa-info-circle me-2"></i>Status</td>
+                <td>
+                  <span class="badge rounded-pill px-3 py-2 fs-6 {% if violation.status=='Paid' %}badge-paid{% else %}badge-unpaid{% endif %}">
+                    {% if violation.status=='Paid' %}
+                      <i class="fas fa-check-circle me-1"></i>PAID
+                    {% else %}
+                      <i class="fas fa-clock me-1"></i>UNPAID
+                    {% endif %}
+                  </span>
+                </td>
+              </tr>
+            </table>
+          </div>
+
+          <!-- Right: QR Code -->
+          <div class="col-md-5 text-center d-flex flex-column align-items-center justify-content-center">
+            <div class="p-3 border rounded-3 bg-white shadow-sm">
+              <img src="data:image/png;base64,{{ qr_code }}" alt="QR Code" style="width:160px; height:160px;">
+              <p class="small text-muted mt-2 mb-0">Scan to check payment status</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Divider -->
+        <hr class="my-3" style="border-style: dashed;">
+
+        <!-- Actions -->
+        <div class="d-flex gap-2 flex-wrap justify-content-between align-items-center">
+          <div>
+            {% if violation.status == 'Unpaid' %}
+            <form method="POST" action="/update_status/{{ violation.id }}" class="d-inline">
+              <input type="hidden" name="next" value="challan">
+              <button type="submit" class="btn btn-success px-4">
+                <i class="fas fa-check-circle me-2"></i>Mark as Paid
+              </button>
+            </form>
+            {% else %}
+            <form method="POST" action="/update_status/{{ violation.id }}" class="d-inline">
+              <input type="hidden" name="next" value="challan">
+              <button type="submit" class="btn btn-warning">
+                <i class="fas fa-undo me-2"></i>Mark as Unpaid
+              </button>
+            </form>
+            {% endif %}
+          </div>
+          <div class="d-flex gap-2">
+            <button onclick="window.print()" class="btn btn-outline-dark">
+              <i class="fas fa-print me-2"></i>Print
+            </button>
+            <a href="/history" class="btn btn-outline-secondary">
+              <i class="fas fa-arrow-left me-2"></i>Back
+            </a>
+          </div>
+        </div>
+
+        <!-- Warning notice -->
+        {% if violation.status == 'Unpaid' %}
+        <div class="alert alert-warning mt-3 mb-0 small">
+          <i class="fas fa-exclamation-triangle me-2"></i>
+          <strong>Notice:</strong> Failure to pay this fine may result in additional penalties and legal action under the Motor Vehicles Act.
+        </div>
+        {% endif %}
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+@media print {
+  .navbar, footer, .alert, form, .btn { display: none !important; }
+  .page-header { background: none !important; color: black !important; border: 2px solid #333; }
+  #challanCard { box-shadow: none !important; }
+}
+</style>
+{% endblock %}

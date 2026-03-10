@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="page-header">
+  <h2 class="mb-1"><i class="fas fa-history me-2"></i>Violation History</h2>
+  <p class="mb-0 opacity-75">Search and filter all recorded traffic violations</p>
+</div>
+
+<!-- Search/Filter Card -->
+<div class="card mb-4 p-3">
+  <form method="GET" action="/history">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold">Vehicle Number</label>
+        <input type="text" name="search" class="form-control" value="{{ search }}"
+               placeholder="Search vehicle..." style="text-transform:uppercase;">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold">Status</label>
+        <select name="status" class="form-select">
+          <option value="">All</option>
+          <option value="Unpaid" {% if status_filter=='Unpaid' %}selected{% endif %}>Unpaid</option>
+          <option value="Paid" {% if status_filter=='Paid' %}selected{% endif %}>Paid</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold">Violation Type</label>
+        <select name="type" class="form-select">
+          <option value="">All Types</option>
+          {% for vt in violation_types %}
+          <option value="{{ vt }}" {% if type_filter==vt %}selected{% endif %}>{{ vt }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold">Date</label>
+        <input type="date" name="date" class="form-select" value="{{ date_filter }}">
+      </div>
+      <div class="col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-primary w-100"><i class="fas fa-search me-1"></i>Filter</button>
+        <a href="/history" class="btn btn-outline-secondary"><i class="fas fa-times"></i></a>
+      </div>
+    </div>
+  </form>
+</div>
+
+<!-- Results -->
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center"
+       style="background:#1a1a2e; color:white; border-radius:12px 12px 0 0;">
+    <span><i class="fas fa-list me-2"></i>Results
+      <span class="badge bg-secondary ms-2">{{ violations|length }} records</span>
+    </span>
+    <a href="/add" class="btn btn-sm btn-danger"><i class="fas fa-plus me-1"></i>Add New</a>
+  </div>
+  <div class="card-body p-0">
+    {% if violations %}
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Vehicle No.</th>
+            <th>Violation</th>
+            <th>Location</th>
+            <th>Date</th>
+            <th>Fine (₹)</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for v in violations %}
+          <tr>
+            <td class="text-muted small">{{ v.id }}</td>
+            <td><strong class="text-dark">{{ v.vehicle_number }}</strong></td>
+            <td><span class="badge bg-light text-dark border">{{ v.violation_type }}</span></td>
+            <td class="small"><i class="fas fa-map-marker-alt text-danger me-1"></i>{{ v.location }}</td>
+            <td class="small">{{ v.date }}</td>
+            <td class="fw-semibold">₹{{ "%.0f"|format(v.fine_amount) }}</td>
+            <td>
+              <span class="badge rounded-pill px-3 py-2 {% if v.status=='Paid' %}badge-paid{% else %}badge-unpaid{% endif %}">
+                {% if v.status=='Paid' %}<i class="fas fa-check me-1"></i>{% else %}<i class="fas fa-clock me-1"></i>{% endif %}
+                {{ v.status }}
+              </span>
+            </td>
+            <td>
+              <div class="d-flex gap-1">
+                <a href="/challan/{{ v.id }}" class="btn btn-sm btn-outline-secondary" title="View Challan">
+                  <i class="fas fa-file-alt"></i>
+                </a>
+                <form method="POST" action="/update_status/{{ v.id }}" class="d-inline">
+                  <input type="hidden" name="next" value="history">
+                  <button type="submit" class="btn btn-sm {% if v.status=='Unpaid' %}btn-success{% else %}btn-warning{% endif %}" title="Toggle Status">
+                    {% if v.status=='Unpaid' %}<i class="fas fa-check"></i>{% else %}<i class="fas fa-undo"></i>{% endif %}
+                  </button>
+                </form>
+                <form method="POST" action="/delete/{{ v.id }}" class="d-inline"
+                      onsubmit="return confirm('Delete this record?')">
+                  <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="text-center py-5 text-muted">
+      <i class="fas fa-search fa-3x mb-3"></i>
+      <p>No violations found matching your criteria.</p>
+      <a href="/history" class="btn btn-outline-primary">Clear Filters</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
